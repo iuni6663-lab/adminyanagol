@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yana Golmi? | CONTROL CENTER</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root { --yg-gold: #fbbf24; --bg: #050505; }
+        body { background: var(--bg); color: #fff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+        .card { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); border-radius: 20px; padding: 20px; }
+        @media (min-width: 768px) { .card { padding: 25px; } }
+        
+        input, select { background: rgba(255,255,255,0.05) !important; border: 1px solid rgba(255,255,255,0.1) !important; color: #fff !important; padding: 12px; border-radius: 12px; width: 100%; outline: none; margin-top: 5px; transition: 0.3s; font-size: 14px; }
+        input:focus, select:focus { border-color: var(--yg-gold) !important; background: rgba(255,255,255,0.08) !important; }
+        .btn-gold { background: var(--yg-gold); color: #000; font-weight: 900; width: 100%; padding: 14px; border-radius: 12px; margin-top: 20px; cursor: pointer; transition: 0.3s; font-size: 13px; letter-spacing: 0.5px; text-transform: uppercase; }
+        .btn-gold:hover { opacity: 0.9; transform: translateY(-1px); }
+        label { font-size: 10px; font-weight: 800; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+        .checkbox-group { display: flex; align-items: center; gap: 10px; background: rgba(255,255,255,0.05); padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+        .checkbox-group input { width: auto; margin: 0; }
+        
+        /* SPA Navigation Styles */
+        .view-section { display: none; }
+        .view-section.active-view { display: block; }
+        .nav-btn { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); padding: 10px 16px; border-radius: 12px; font-size: 11px; font-weight: 800; cursor: pointer; transition: 0.3s; flex: 1; text-align: center; white-space: nowrap; }
+        @media (min-width: 768px) { .nav-btn { flex: none; font-size: 12px; padding: 10px 20px; } }
+        .nav-btn.active { background: var(--yg-gold); color: #000; border-color: var(--yg-gold); }
+        
+        /* Custom scrollbar for horizontal tables on mobile */
+        .responsive-table { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .responsive-table::-webkit-scrollbar { height: 4px; }
+        .responsive-table::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+    </style>
+</head>
+<body class="p-4 md:p-10" style="background: radial-gradient(circle at 50% -10%, #451a03 0%, #050505 80%); min-height: 100vh;">
+
+<div class="max-w-7xl mx-auto pb-12">
+    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-8 border-b border-white/5 pb-6">
+        <div>
+            <h1 class="text-2xl md:text-3xl font-black italic text-white tracking-tight">YANA<span class="text-amber-500">GOLMI?</span> <span class="text-[10px] opacity-50 ml-1 font-normal italic uppercase tracking-widest">Control Panel</span></h1>
+            <p class="text-[9px] md:text-[10px] text-amber-500/60 font-bold uppercase mt-0.5">Obuna va translyatsiyalarni boshqarish tizimi</p>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
+            <div class="flex gap-2 w-full sm:w-auto">
+                <button id="tab-btn-matches" onclick="switchAdminTab('matches')" class="nav-btn active"><i class="fa-solid fa-gamepad mr-1.5"></i> MATCHLAR</button>
+                <button id="tab-btn-users" onclick="switchAdminTab('users')" class="nav-btn"><i class="fa-solid fa-users mr-1.5"></i> MIJOZLAR</button>
+            </div>
+            <div id="online-box" class="text-amber-500 font-bold text-xs bg-amber-500/10 px-4 py-2.5 rounded-xl border border-amber-500/20 text-center sm:text-left">0 Online</div>
+        </div>
+    </div>
+
+    <div id="view-matches" class="view-section active-view">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            
+            <div class="lg:col-span-5 space-y-6 order-2 lg:order-1">
+                <div class="card">
+                    <h2 class="text-lg font-black mb-4 text-amber-500 italic"><i class="fa-solid fa-sliders mr-2"></i> Global Sozlamalar</h2>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label>Watermark Logo URL (PNG)</label>
+                            <input type="text" id="wm-img" placeholder="https://site.uz/logo.png">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label>Mobil X</label><input type="number" id="wm-x-mob" value="15"></div>
+                            <div><label>Mobil Y</label><input type="number" id="wm-y-mob" value="15"></div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div><label>PC X</label><input type="number" id="wm-x-pc" value="25"></div>
+                            <div><label>PC Y</label><input type="number" id="wm-y-pc" value="25"></div>
+                        </div>
+
+                        <div><label>Logo O'lchami (px)</label><input type="number" id="wm-size" value="60"></div>
+
+                        <div class="pt-4 border-t border-white/5">
+                            <label>Header Banner URL</label>
+                            <input type="text" id="h-ad-img" placeholder="https://site.uz/banner.jpg">
+                            <label class="mt-3 block">Banner Linki</label>
+                            <input type="text" id="h-ad-link" placeholder="https://t.me/...">
+                        </div>
+                    </div>
+                    <button onclick="saveGlobal()" class="btn-gold">Sozlamalarni Saqlash</button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-7 card order-1 lg:order-2">
+                <h2 class="text-lg font-black mb-4 text-amber-500 italic"><i class="fa-solid fa-plus-circle mr-2"></i> Match Boshqaruvi</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label>Uy Jamoasi</label><input type="text" id="m-home" placeholder="Masalan: Real Madrid"></div>
+                    <div><label>Mehmon Jamoa</label><input type="text" id="m-away" placeholder="Masalan: Barcelona"></div>
+                    <div><label>Uy Logo URL</label><input type="text" id="m-home-logo" placeholder="https://..."></div>
+                    <div><label>Mehmon Logo URL</label><input type="text" id="m-away-logo" placeholder="https://..."></div>
+                    <div class="sm:col-span-2"><label>Match Posteri (Pleyer foni)</label><input type="text" id="m-poster" placeholder="https://..."></div>
+                    <div class="sm:col-span-2"><label>Stream M3U8 URL</label><input type="text" id="m-stream" placeholder="https://.../index.m3u8"></div>
+                    <div><label>Liga Nomi</label><input type="text" id="m-league" placeholder="La Liga"></div>
+                    <div><label>Boshlanish Vaqti</label><input type="datetime-local" id="m-time"></div>
+                    <div><label>Stadion</label><input type="text" id="m-stadium" placeholder="Santiago Bernabéu"></div>
+                    <div><label>Hakam</label><input type="text" id="m-referee" placeholder="Michael Oliver"></div>
+                    <div><label>Uy Hisobi</label><input type="number" id="m-score-h" value="0"></div>
+                    <div><label>Mehmon Hisobi</label><input type="number" id="m-score-a" value="0"></div>
+                    <div class="sm:col-span-2"><label>Pleyer ustidagi Reklama (Trap Link)</label><input type="text" id="m-ad-link" placeholder="https://t.me/..."></div>
+                    
+                    <div class="sm:col-span-2 space-y-3 pt-2">
+                        <p class="text-[10px] font-black text-amber-500 uppercase italic">Qo'shimcha Vaqt Rejimlari</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="m-extra">
+                                <label class="text-white cursor-pointer text-xs">Extra Time (+35 min)</label>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="m-pen">
+                                <label class="text-white cursor-pointer text-xs">Penaltilar (+35 min)</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" id="m-id">
+                <button onclick="saveMatch()" id="btn-m-save" class="btn-gold" style="background: #fff; color: #000;">MATCHNI SAYTGA CHIQARISH</button>
+            </div>
+        </div>
+
+        <div class="mt-6 card">
+            <h2 class="text-lg font-black mb-4 italic text-amber-500"><i class="fa-solid fa-list-ul mr-2"></i> Hozirgi Matchlar</h2>
+            <div id="admin-list" class="space-y-3">
+                </div>
+        </div>
+    </div>
+
+    <div id="view-users" class="view-section">
+        <div class="card mb-4">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h2 class="text-lg font-black text-amber-500 italic"><i class="fa-solid fa-users-gear mr-2"></i> Mijozlar Bazasi</h2>
+                    <p class="text-[11px] text-gray-400 mt-0.5">ID raqami yoki Email orqali qidirib, 1 oylik obuna bering.</p>
+                </div>
+                <div class="w-full md:w-80">
+                    <input type="text" id="user-search-input" oninput="filterUsers()" placeholder="ID yoki Email bilan qidirish..." class="mt-0">
+                </div>
+            </div>
+        </div>
+
+        <div class="card responsive-table p-0 overflow-hidden border-none bg-transparent sm:bg-white/[0.03] sm:border sm:border-white/5">
+            <table class="w-full text-left border-collapse min-w-[600px]">
+                <thead>
+                    <tr class="border-b border-white/10 bg-white/[0.02] text-gray-400 text-[10px] font-black uppercase tracking-wider">
+                        <th class="p-4">Mijoz ID</th>
+                        <th class="p-4">Email</th>
+                        <th class="p-4">Obuna Holati</th>
+                        <th class="p-4 text-right">Amal</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-white/5 text-xs md:text-sm">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, onSnapshot, doc, setDoc, addDoc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+        apiKey: "AIzaSyBGRd0bh5QGAa5Nezw1DAngrKKRlsyyKoc",
+        authDomain: "uzbekball.firebaseapp.com",
+        projectId: "uzbekball",
+        databaseURL: "https://uzbekball-default-rtdb.firebaseio.com",
+        storageBucket: "uzbekball.firebasestorage.app",
+        messagingSenderId: "1039692144694",
+        appId: "1:1039692144694:web:e957b4d8e9f0a52d0af897"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const rtdb = getDatabase(app);
+
+    let allUsers = [];
+
+    window.switchAdminTab = (tab) => {
+        document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active-view'));
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        
+        if(tab === 'matches') {
+            document.getElementById('view-matches').classList.add('active-view');
+            document.getElementById('tab-btn-matches').classList.add('active');
+        } else if(tab === 'users') {
+            document.getElementById('view-users').classList.add('active-view');
+            document.getElementById('tab-btn-users').classList.add('active');
+        }
+    }
+
+    onValue(ref(rtdb, 'online_users'), (s) => {
+        document.getElementById('online-box').innerText = (s.exists() ? Object.keys(s.val()).length : 0) + " Online";
+    });
+
+    onSnapshot(doc(db, "settings", "global"), (snap) => {
+        if(snap.exists()){
+            const d = snap.data();
+            document.getElementById('wm-img').value = d.wm_img || '';
+            document.getElementById('wm-x-mob').value = d.wm_x_mob || 15;
+            document.getElementById('wm-y-mob').value = d.wm_y_mob || 15;
+            document.getElementById('wm-x-pc').value = d.wm_x_pc || 25;
+            document.getElementById('wm-y-pc').value = d.wm_y_pc || 25;
+            document.getElementById('wm-size').value = d.wm_size || 60;
+            document.getElementById('h-ad-img').value = d.h_ad_img || '';
+            document.getElementById('h-ad-link').value = d.h_ad_link || '';
+        }
+    });
+
+    window.saveGlobal = async () => {
+        const data = {
+            wm_img: document.getElementById('wm-img').value,
+            wm_x_mob: Number(document.getElementById('wm-x-mob').value),
+            wm_y_mob: Number(document.getElementById('wm-y-mob').value),
+            wm_x_pc: Number(document.getElementById('wm-x-pc').value),
+            wm_y_pc: Number(document.getElementById('wm-y-pc').value),
+            wm_size: Number(document.getElementById('wm-size').value),
+            h_ad_img: document.getElementById('h-ad-img').value,
+            h_ad_link: document.getElementById('h-ad-link').value
+        };
+        await setDoc(doc(db, "settings", "global"), data);
+        alert("Global sozlamalar saqlandi!");
+    };
+
+    let matches = [];
+    onSnapshot(collection(db, "matches"), (snap) => {
+        matches = snap.docs.map(d => ({id: d.id, ...d.data()}));
+        const list = document.getElementById('admin-list');
+        list.innerHTML = '';
+        matches.forEach(m => {
+            list.innerHTML += `
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 bg-white/5 rounded-xl border border-white/5 gap-3">
+                    <div class="flex items-center gap-3">
+                        <div class="flex -space-x-2">
+                            <img src="${m.homeLogo}" class="w-7 h-7 rounded-full bg-white p-0.5">
+                            <img src="${m.awayLogo}" class="w-7 h-7 rounded-full bg-white p-0.5">
+                        </div>
+                        <div>
+                            <span class="font-bold italic text-sm block sm:inline">${m.homeName} ${m.homeScore}:${m.awayScore} ${m.awayName}</span>
+                            <span class="text-[9px] uppercase font-black bg-white/10 px-1.5 py-0.5 rounded text-amber-500 inline-block mt-1 sm:mt-0 sm:ml-2">${m.league}</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2 w-full sm:w-auto justify-end border-t border-white/5 pt-3 sm:pt-0 sm:border-none">
+                        <button onclick="editMatch('${m.id}')" class="bg-blue-500/20 text-blue-400 border border-blue-500/20 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase flex-1 sm:flex-none">Tahrirlash</button>
+                        <button onclick="deleteMatch('${m.id}')" class="bg-red-500/20 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg text-[10px] font-black uppercase flex-1 sm:flex-none">O'chirish</button>
+                    </div>
+                </div>`;
+        });
+    });
+
+    window.saveMatch = async () => {
+        const id = document.getElementById('m-id').value;
+        const data = {
+            homeName: document.getElementById('m-home').value,
+            awayName: document.getElementById('m-away').value,
+            homeLogo: document.getElementById('m-home-logo').value,
+            awayLogo: document.getElementById('m-away-logo').value,
+            poster: document.getElementById('m-poster').value,
+            streamUrl: document.getElementById('m-stream').value,
+            league: document.getElementById('m-league').value,
+            startTime: document.getElementById('m-time').value,
+            stadium: document.getElementById('m-stadium').value,
+            referee: document.getElementById('m-referee').value,
+            homeScore: Number(document.getElementById('m-score-h').value),
+            awayScore: Number(document.getElementById('m-score-a').value),
+            adLink: document.getElementById('m-ad-link').value,
+            isExtraTime: document.getElementById('m-extra').checked,
+            isPenalty: document.getElementById('m-pen').checked
+        };
+
+        if(id) await updateDoc(doc(db, "matches", id), data);
+        else await addDoc(collection(db, "matches"), data);
+        
+        document.getElementById('m-id').value = '';
+        document.getElementById('m-home').value = '';
+        document.getElementById('m-away').value = '';
+        document.getElementById('m-home-logo').value = '';
+        document.getElementById('m-away-logo').value = '';
+        document.getElementById('m-poster').value = '';
+        document.getElementById('m-stream').value = '';
+        document.getElementById('m-stadium').value = '';
+        document.getElementById('m-referee').value = '';
+        document.getElementById('m-score-h').value = 0;
+        document.getElementById('m-score-a').value = 0;
+        document.getElementById('m-ad-link').value = '';
+        document.getElementById('m-extra').checked = false;
+        document.getElementById('m-pen').checked = false;
+        document.getElementById('btn-m-save').innerText = "MATCHNI SAYTGA CHIQARISH";
+        alert("Match muvaffaqiyatli saqlandi!");
+    };
+
+    window.editMatch = (id) => {
+        const m = matches.find(x => x.id === id);
+        document.getElementById('m-id').value = m.id;
+        document.getElementById('m-home').value = m.homeName;
+        document.getElementById('m-away').value = m.awayName;
+        document.getElementById('m-home-logo').value = m.homeLogo;
+        document.getElementById('m-away-logo').value = m.awayLogo;
+        document.getElementById('m-poster').value = m.poster || '';
+        document.getElementById('m-stream').value = m.streamUrl;
+        document.getElementById('m-league').value = m.league;
+        document.getElementById('m-time').value = m.startTime;
+        document.getElementById('m-stadium').value = m.stadium;
+        document.getElementById('m-referee').value = m.referee;
+        document.getElementById('m-score-h').value = m.homeScore;
+        document.getElementById('m-score-a').value = m.awayScore;
+        document.getElementById('m-ad-link').value = m.adLink;
+        document.getElementById('m-extra').checked = m.isExtraTime || false;
+        document.getElementById('m-pen').checked = m.isPenalty || false;
+        document.getElementById('btn-m-save').innerText = "O'ZGARIShLARNI SAQLASH";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteMatch = async (id) => {
+        if(confirm("Ushbu o'yinni o'chirib tashlamoqchimisiz?")) {
+            await deleteDoc(doc(db, "matches", id));
+        }
+    };
+
+    onSnapshot(collection(db, "users"), (snap) => {
+        allUsers = snap.docs.map(d => ({uid: d.id, ...d.data()}));
+        renderUsersList(allUsers);
+    });
+
+    function renderUsersList(usersData) {
+        const tbody = document.getElementById('users-table-body');
+        tbody.innerHTML = '';
+        const now = Date.now();
+
+        if(usersData.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-gray-500 font-bold">Mijozlar mavjud emas</td></tr>`;
+            return;
+        }
+
+        usersData.forEach(u => {
+            const hasPremium = u.premiumUntil && u.premiumUntil > now;
+            let statusBadge = '';
+            
+            if(hasPremium) {
+                const expDate = new Date(u.premiumUntil).toLocaleDateString();
+                statusBadge = `<span class="text-[9px] bg-amber-500/10 text-amber-500 border border-amber-500/20 font-black px-2 py-0.5 rounded uppercase"><i class="fa-solid fa-crown mr-1"></i> Premium (${expDate})</span>`;
+            } else {
+                statusBadge = `<span class="text-[9px] bg-white/5 text-gray-400 font-bold px-2 py-0.5 rounded uppercase">Aktiv emas</span>`;
+            }
+
+            const tr = document.createElement('tr');
+            tr.className = "hover:bg-white/[0.02] border-b border-white/5 transition";
+            tr.innerHTML = `
+                <td class="p-4 font-mono font-bold text-amber-500">${u.customId || '------'}</td>
+                <td class="p-4 font-semibold max-w-[150px] truncate">${u.email}</td>
+                <td class="p-4">${statusBadge}</td>
+                <td class="p-4 text-right">
+                    <button onclick="activateOneMonthPremium('${u.uid}')" class="bg-amber-500 text-black text-[9px] font-black px-2.5 py-1.5 rounded-lg uppercase tracking-wide whitespace-nowrap active:scale-95 transition">
+                        +1 Oy Berish
+                    </button>
+                </td>
+            `;
+            tbody.appendChild(tr);
+        });
+    }
+
+    window.activateOneMonthPremium = async (uid) => {
+        const userObj = allUsers.find(x => x.uid === uid);
+        if(!userObj) return;
+
+        const now = Date.now();
+        let baseTime = now;
+
+        if(userObj.premiumUntil && userObj.premiumUntil > now) {
+            baseTime = userObj.premiumUntil;
+        }
+
+        const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+        const newExpiry = baseTime + thirtyDaysMs;
+
+        try {
+            await updateDoc(doc(db, "users", uid), {
+                premiumUntil: newExpiry
+            });
+            alert(`${userObj.email} foydalanuvchisiga 1 oylik premium qo'shildi!`);
+        } catch (err) {
+            alert("Xatolik: " + err.message);
+        }
+    };
+
+    window.filterUsers = () => {
+        const query = document.getElementById('user-search-input').value.toLowerCase().trim();
+        if(!query) {
+            renderUsersList(allUsers);
+            return;
+        }
+
+        const filtered = allUsers.filter(u => {
+            const idMatch = u.customId ? String(u.customId).toLowerCase().includes(query) : false;
+            const emailMatch = u.email ? u.email.toLowerCase().includes(query) : false;
+            return idMatch || emailMatch;
+        });
+
+        renderUsersList(filtered);
+    };
+</script>
+</body>
+</html>
